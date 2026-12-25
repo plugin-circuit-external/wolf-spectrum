@@ -56,7 +56,8 @@ template <class T>
 void Ringbuffer<T>::add(const T value)
 {
     ++fCount;
-    fItems[++fEnd % fCapacity] = value;
+    fEnd = (fEnd + 1) % fCapacity; // wraps here, as it would overflow after some hours otherwise
+    fItems[fEnd] = value;
 }
 
 template <class T>
@@ -73,7 +74,11 @@ T Ringbuffer<T>::get()
     DISTRHO_SAFE_ASSERT(!empty());
 
     --fCount;
-    return fItems[fStart++ % fCapacity];
+
+    const T item = fItems[fStart];
+    fStart = (fStart + 1) % fCapacity;
+
+    return item;
 }
 
 template <class T>

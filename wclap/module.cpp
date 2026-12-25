@@ -25,7 +25,8 @@ public:
         answer.resize(sizeof(sampleRate));
         std::memcpy(answer.data(), &sampleRate, sizeof(sampleRate));
 
-        plugin.sampleTap.read(static_cast<uint32_t>(sampleRate / 2), [this](float sample) {
+        // Two seconds: a page can be slow
+        plugin.sampleTap.read(static_cast<uint32_t>(sampleRate * 2), [this](float sample) {
             const auto *bytes = reinterpret_cast<const uint8_t *>(&sample);
             answer.insert(answer.end(), bytes, bytes + sizeof(sample));
         });

@@ -6,15 +6,18 @@
 #include "WolfSpectrumParameters.hpp"
 #include "WolfSpectrumUI.hpp"
 
+#ifdef DISTRHO_OS_WASM
+#include <emscripten/html5.h>
+#endif
 
 START_NAMESPACE_DISTRHO
+
+static const uint minWidth = 1024;
+static const uint minHeight = 200;
 
 WolfSpectrumUI::WolfSpectrumUI()
     : UI(1200, 200)
 {
-    const uint minWidth = 1024;
-    const uint minHeight = 200;
-
     setGeometryConstraints(minWidth, minHeight, false, false);
 
     loadSharedResources();
@@ -44,6 +47,16 @@ void WolfSpectrumUI::setParameterValueFeedback(uint32_t index, float value)
 
 void WolfSpectrumUI::positionWidgets(uint width, uint height)
 {
+#ifdef DISTRHO_OS_WASM
+    // A browser's zoom changes the number of pixels, also while the editor is open
+    const double scale = emscripten_get_device_pixel_ratio();
+    const uint scaledMinWidth = std::round(minWidth * scale);
+    const uint scaledMinHeight = std::round(minHeight * scale);
+
+    setGeometryConstraints(scaledMinWidth, scaledMinHeight, false, false);
+    fResizeHandle->setMinSize(scaledMinWidth, scaledMinHeight);
+#endif
+
     fResizeHandle->setAbsolutePos(width - fResizeHandle->getWidth(), height - fResizeHandle->getHeight());
     fSpectrogram->setSize(width, height);
 }

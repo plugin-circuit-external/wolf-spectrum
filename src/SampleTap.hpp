@@ -18,6 +18,7 @@ START_NAMESPACE_DISTRHO
 /**
  * For an editor in another process. It asks for new samples again and again; whoever carries them calls read().
  * The plugin only collects samples for a while after each read(), so nothing is collected without an editor.
+ * What is in the queue when that ends stays there for the next read(). It is never more than the queue holds.
  */
 struct SampleTap
 {
@@ -30,16 +31,12 @@ struct SampleTap
     template <class Callback>
     void read(uint32_t samplesToCollect, Callback &&callback)
     {
-        // Samples from before a pause are out of date
-        const bool upToDate = fRemaining.exchange(samplesToCollect) > 0;
+        fRemaining.store(samplesToCollect);
 
         // No more than there is now: the other thread goes on writing
         float sample;
         for (size_t count = samples.size_approx(); count > 0 && samples.try_dequeue(sample); --count)
-        {
-            if (upToDate)
-                callback(sample);
-        }
+            callback(sample);
     }
 
     /** Audio thread, once for each block: whether to collect it. Never waits. */

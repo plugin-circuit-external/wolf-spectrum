@@ -5,7 +5,8 @@
     <title>Wolf Spectrum</title>
     <style>
         html, body { margin: 0; padding: 0; height: 100%; background: #1d1e21; overflow: hidden; }
-        #wrapper { position: absolute; inset: 0; }
+        /* DPF sets the editor's minimum here in physical pixels, which is more than the page has below 100 % zoom */
+        #wrapper { position: absolute; inset: 0; min-width: 0 !important; min-height: 0 !important; }
         canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
         #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                   color: #9a9a9a; font: 13px/1.4 system-ui, sans-serif; pointer-events: none; }

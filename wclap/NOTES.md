@@ -13,8 +13,8 @@ Build: `git submodule update --init dpf libs/kissfft libs/readerwriterqueue`, in
 
 The original's editor reads the plugin's queue directly. Here the two are separate modules, so the page asks for new samples once for each
 picture, and the module's main thread answers with what the queue holds (`src/SampleTap.hpp`, `module.cpp`, `editor.cpp`). The audio
-thread only puts samples into the lock-free queue, and only for half a second after each question: without an open editor, or with one in
-a background tab, nothing piles up. Old samples are thrown away after such a pause.
+thread only puts samples into the lock-free queue, and only for two seconds after each question: without an open editor, or with one in
+a background tab, nothing piles up. What is in the queue then, 0.4 s at 48 kHz at most, is shown first when the editor asks again.
 
 The FFT runs in the page, as it runs in the original's editor. The window, the smoothing and the lines depend on the editor's frames and
 block size, so the original's code stays as it is and gives the same picture. No FFT loads the audio thread or the module's main thread,
@@ -36,8 +36,9 @@ rates, four instances at once, a background tab (simulated), the frequency under
 
 - In a window higher than 2048 physical pixels, a part of the picture stands still: the original's texture has 2048 lines.
 
-- In Firefox the picture can fall below 60 a second on a busy computer, with four editors open down to about 15. It then scrolls slower. No
-  samples are lost and it doesn't lag behind the sound.
+- On a busy computer the page can draw fewer than 60 pictures a second, in Firefox with four editors open down to about 15. It then scrolls
+  slower. When it gets so slow that the queue is full before the next question (0.4 s at 48 kHz, 0.1 s at 192 kHz), parts of the sound
+  are missing in the picture. It goes on with the current sound, however long the gap was.
 
 As in the original:
 
@@ -52,6 +53,8 @@ Not tested: the page in a native host, touch, a real screen with 120 pictures a 
 - `SampleTap.hpp` is new. `DISTRHO_PLUGIN_WANT_DIRECT_ACCESS` can be set to 0 from outside, then plugin and spectrogram use it.
 - `ScrollingTexture`: only new lines are uploaded, not 16 MB for each picture. The buffers have the size they need instead of four times
   that. Lines beyond the texture are left out; the original wrote past its end.
+- `Ringbuffer` no longer counts all samples in an `int`: after about 12 hours at 48 kHz the original writes in front of its memory.
+- The smallest size of 1024x200 follows the browser's zoom. DPF keeps it in physical pixels, so below 100 % the editor was cut off.
 - The page draws at most 60 pictures a second. The spectrogram moves two lines with each, so it would run twice as fast on a 120 Hz screen.
 
 New are this folder, the workflow, and a line in the README. The original's workflow is gone.
