@@ -36,6 +36,9 @@ rates, four instances at once, a background tab (simulated), the frequency under
 
 - In a window higher than 2048 physical pixels, a part of the picture stands still: the original's texture has 2048 lines.
 
+- In Firefox the picture can fall below 60 a second on a busy computer, with four editors open down to about 15. It then scrolls slower. No
+  samples are lost and it doesn't lag behind the sound.
+
 As in the original:
 
 - The editor has no controls. All parameters are set by the host.
