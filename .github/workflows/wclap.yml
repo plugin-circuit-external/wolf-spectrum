@@ -1,0 +1,26 @@
+name: WebCLAP
+
+on:
+  push:
+    branches: [wclap]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release the bundle if it passes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  wclap:
+    uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
+    with:
+      name: wolf-spectrum
+      submodules: >-
+        dpf
+        dpf//dgl/src/pugl-upstream
+        libs/kissfft
+        libs/readerwriterqueue
+      release: ${{ inputs.release == true }}

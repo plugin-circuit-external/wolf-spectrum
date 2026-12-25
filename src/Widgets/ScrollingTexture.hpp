@@ -24,12 +24,15 @@ protected:
     void onNanoDisplay() override;
 
 private:
+    void setDirty(int top, int bottom);
+
     static constexpr int INTERNAL_BUFFER_WIDTH = 2048;
     static constexpr int INTERNAL_BUFFER_HEIGHT = 2048;
 
     int fFileId;
     unsigned char *fImageData;
-    bool fDirty;
+    int fDirtyTop; // rows that have changed since the last upload, none if top == bottom
+    int fDirtyBottom;
     float fScaleX;
     int fBufferWidth;
     int fBufferHeight;

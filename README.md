@@ -5,6 +5,8 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 # Wolf Spectrum [![Build Status](https://img.shields.io/github/actions/workflow/status/wolf-plugins/wolf-spectrum/dpf-makefile-action.yml?branch=master)](https://github.com/wolf-plugins/wolf-spectrum/actions/workflows/dpf-makefile-action.yml)
 
+This fork is a modified version: it adds a WebAssembly build ([WebCLAP](https://github.com/WebCLAP)) of [Wolf Spectrum](https://github.com/wolf-plugins/wolf-spectrum), see [wclap/NOTES.md](wclap/NOTES.md). It is not an official build. The licence is the original's, GPL-3.0-or-later.
+
 ![Wolf Spectrum](https://raw.githubusercontent.com/wolf-plugins/wolf-spectrum/master/src/Screenshot.png)
 
 Wolf Spectrum is a spectrogram plugin. It can be built as an LV2 or VST plugin and as a standalone Jack application.

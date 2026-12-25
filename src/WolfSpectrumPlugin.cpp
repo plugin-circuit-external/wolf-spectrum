@@ -15,7 +15,11 @@ START_NAMESPACE_DISTRHO
 
 WolfSpectrumPlugin::WolfSpectrumPlugin()
     : Plugin(paramCount, 0, 0),
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
       fRingbuffer(16384)
+#else
+      sampleTap(16384)
+#endif
 {
 }
 
@@ -222,6 +226,10 @@ void WolfSpectrumPlugin::run(const float **inputs, float **outputs, uint32_t fra
 
     const ChannelMix channelMix = (ChannelMix)std::round(parameters[paramChannelMix]);
 
+#if !DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+    const bool editorIsReading = sampleTap.countDown(frames);
+#endif
+
     for (uint32_t i = 0; i < frames; ++i)
     {
         const float sampleL = inputs[0][i] * gainFactor;
@@ -244,7 +252,12 @@ void WolfSpectrumPlugin::run(const float **inputs, float **outputs, uint32_t fra
             return; //¯\_(ツ)_/¯
         }
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
         fRingbuffer.try_enqueue(sampleOut);
+#else
+        if (editorIsReading)
+            sampleTap.samples.try_enqueue(sampleOut);
+#endif
 
         outputs[0][i] = inputs[0][i];
         outputs[1][i] = inputs[1][i];

@@ -1,0 +1,55 @@
+title = "Wolf Spectrum"
+description = "Scrolling spectrogram"
+authors = ["Patrick Desaulniers"]
+license = "GPL-3.0-or-later"
+homepage = "https://github.com/wolf-plugins/wolf-spectrum"
+# The spectrogram has no controls: the host sets all parameters
+display_only = true
+# Its three borrowed functions are components below
+own = ["src/Utils/src/Mathf.cpp"]
+
+[upstream]
+repository = "https://github.com/wolf-plugins/wolf-spectrum"
+commit = "06fde790265786191b230b44dc00710e65ab8ba0"
+changes = "Built for WebAssembly, with the editor as a separate web module that gets the samples in messages. New lines of the picture are uploaded alone, and windows higher than 2048 pixels no longer write past its end."
+
+# Compiled into DPF's Resources.cpp, draws the captions
+[[component]]
+name = "DejaVu Sans"
+kind = "font"
+license = "Bitstream-Vera AND LicenseRef-Public-Domain"
+url = "https://dejavu-fonts.github.io"
+notice = ["dpf/dgl/src/resources/LICENSE-DejaVuSans.ttf.txt"]
+
+# A function in Mathf.cpp comes from it
+[[component]]
+name = "V8"
+license = "BSD-3-Clause"
+url = "https://v8.dev"
+copyright = ["Copyright 2015 The Chromium Authors. All rights reserved."]
+notice = ["src/Utils/src/Mathf.cpp:75-101"]
+
+# A function in Mathf.cpp comes from it
+[[component]]
+name = "js-hexfloat"
+license = "MIT"
+url = "https://github.com/dankogai/js-hexfloat"
+copyright = ["Copyright (c) 2016 Dan Kogai"]
+notice = ["src/Utils/src/Mathf.cpp:211-229"]
+
+# A function in Mathf.cpp comes from it
+[[component]]
+name = "ispc"
+license = "BSD-3-Clause"
+url = "https://github.com/ispc/ispc"
+copyright = ["Copyright (c) 2010-2011, Intel Corporation"]
+notice = ["src/Utils/src/Mathf.cpp:283-312"]
+
+# The FFT. Its COPYING only points to the licence's text
+[[component]]
+name = "KISS FFT"
+license = "BSD-3-Clause"
+url = "https://github.com/mborgerding/kissfft"
+copyright = ["Copyright (c) 2003-2010 Mark Borgerding. All rights reserved."]
+paths = ["libs/kissfft"]
+notice = ["libs/kissfft/COPYING", "libs/kissfft/LICENSES/BSD-3-Clause"]

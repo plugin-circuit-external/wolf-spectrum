@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <cstdlib>
 
+#include "SampleTap.hpp"
 #include "WolfSpectrumParameters.hpp"
 
 START_NAMESPACE_DISTRHO
@@ -23,6 +24,10 @@ class WolfSpectrumPlugin : public Plugin
 public:
     WolfSpectrumPlugin();
     ~WolfSpectrumPlugin();
+
+#if !DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+    SampleTap sampleTap;
+#endif
 
     enum ScrollDirection
     {
@@ -91,7 +96,9 @@ protected:
 private:
     float parameters[paramCount];
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     moodycamel::ReaderWriterQueue<float> fRingbuffer;
+#endif
 
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(WolfSpectrumPlugin)
 };

@@ -484,9 +484,19 @@ void Spectrogram::update()
 {
     render();
 
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
     if (WolfSpectrumPlugin *const dspPtr = (WolfSpectrumPlugin *)fUI->getPluginInstancePointer())
     {
         auto ringbuffer = &dspPtr->fRingbuffer;
+#else
+    double sampleRate = fSampleRate;
+    auto ringbuffer = getRemoteSamples(sampleRate);
+
+    if (sampleRate != fSampleRate)
+        setSampleRate(sampleRate);
+
+    {
+#endif
 
         float sample;
         while (ringbuffer->try_dequeue(sample))

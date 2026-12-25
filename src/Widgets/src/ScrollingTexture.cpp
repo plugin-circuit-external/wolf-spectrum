@@ -13,7 +13,8 @@ START_NAMESPACE_DISTRHO
 
 PixelDrawingSurface::PixelDrawingSurface(Widget *widget, Size<uint> size, int imageFlags)
     : NanoSubWidget(widget),
-      fDirty(true),
+      fDirtyTop(0),
+      fDirtyBottom(0),
       fScaleX(1.0f),
       fBufferWidth(INTERNAL_BUFFER_WIDTH),
       fBufferHeight(INTERNAL_BUFFER_HEIGHT),
@@ -23,7 +24,7 @@ PixelDrawingSurface::PixelDrawingSurface(Widget *widget, Size<uint> size, int im
 
     NVGcontext *context = getContext();
 
-    fImageData = (unsigned char *)calloc(4, INTERNAL_BUFFER_WIDTH * INTERNAL_BUFFER_HEIGHT * 4);
+    fImageData = (unsigned char *)calloc(1, INTERNAL_BUFFER_WIDTH * INTERNAL_BUFFER_HEIGHT * 4);
     fFileId = nvgCreateImageRGBA(context, INTERNAL_BUFFER_WIDTH, INTERNAL_BUFFER_HEIGHT, fImageFlags, fImageData);
 }
 
@@ -41,7 +42,15 @@ void PixelDrawingSurface::setScaleX(float scale)
 void PixelDrawingSurface::clear()
 {
     memset(fImageData, 0, INTERNAL_BUFFER_WIDTH * INTERNAL_BUFFER_HEIGHT * 4);
-    fDirty = true;
+    setDirty(0, INTERNAL_BUFFER_HEIGHT);
+}
+
+void PixelDrawingSurface::setDirty(int top, int bottom)
+{
+    const bool clean = fDirtyTop == fDirtyBottom;
+
+    fDirtyTop = clean ? top : std::min(fDirtyTop, top);
+    fDirtyBottom = clean ? bottom : std::max(fDirtyBottom, bottom);
 }
 
 void PixelDrawingSurface::setBufferSize(int width, int height)
@@ -58,7 +67,9 @@ void PixelDrawingSurface::drawPixel(int posX, int posY, Color color)
     const float realPixelSize = (float)INTERNAL_BUFFER_WIDTH / (float)fBufferWidth;
     posX *= realPixelSize;
 
-    DISTRHO_SAFE_ASSERT(!(posX < 0 || posX >= width || posY < 0 || posY >= height))
+    // The picture is as high as the window, which can be higher than the texture
+    if (posX < 0 || posX >= width || posY < 0 || posY >= height)
+        return;
 
     const int hole = 1.0f * realPixelSize;
     const int prevPosX = posX - hole;
@@ -91,7 +102,7 @@ void PixelDrawingSurface::drawPixel(int posX, int posY, Color color)
     fImageData[index + 2] = std::max(color.rgba[2] * 255, (float)fImageData[index + 2]);
     fImageData[index + 3] = std::max(color.rgba[3] * 255, (float)fImageData[index + 3]);
 
-    fDirty = true;
+    setDirty(posY, posY + 1);
 }
 
 void PixelDrawingSurface::onNanoDisplay()
@@ -101,10 +112,12 @@ void PixelDrawingSurface::onNanoDisplay()
 
     NVGcontext *context = getContext();
 
-    if (fDirty)
+    if (fDirtyTop != fDirtyBottom)
     {
-        nvgUpdateImage(context, fFileId, fImageData);
-        fDirty = false;
+        // nvgUpdateImage() would upload all 16 MB for each new line
+        NVGparams *params = nvgInternalParams(context);
+        params->renderUpdateTexture(params->userPtr, fFileId, 0, fDirtyTop, INTERNAL_BUFFER_WIDTH, fDirtyBottom - fDirtyTop, fImageData);
+        fDirtyTop = fDirtyBottom = 0;
     }
 
     NVGpaint paint = nvgImagePattern(context, 0, 0, INTERNAL_BUFFER_WIDTH, INTERNAL_BUFFER_HEIGHT, 0, fFileId, 1.0f);
@@ -121,8 +134,11 @@ void PixelDrawingSurface::onNanoDisplay()
 
 void PixelDrawingSurface::clearLine(int posY)
 {
+    if (posY < 0 || posY >= INTERNAL_BUFFER_HEIGHT)
+        return;
+
     memset(fImageData + posY * INTERNAL_BUFFER_WIDTH * 4, 1, INTERNAL_BUFFER_WIDTH * 4);
-    fDirty = true;
+    setDirty(posY, posY + 1);
 }
 
 ScrollingTexture::ScrollingTexture(Widget *widget, Size<uint> size)
